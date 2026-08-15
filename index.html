@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>SIH Health - Clinical Precision Healthcare System</title>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+              "primary-fixed": "#d7e2ff",
+              "error-container": "#ffdad6",
+              "surface-bright": "#fbf9f8",
+              "on-secondary-container": "#5b6571",
+              "error": "#ba1a1a",
+              "on-primary-fixed": "#001a40",
+              "on-background": "#1b1c1c",
+              "on-tertiary-fixed": "#002106",
+              "tertiary-container": "#006722",
+              "on-tertiary-container": "#6fe87c",
+              "inverse-primary": "#acc7ff",
+              "on-error-container": "#93000a",
+              "primary-fixed-dim": "#acc7ff",
+              "secondary-container": "#d9e3f1",
+              "outline": "#727784",
+              "inverse-on-surface": "#f3f0f0",
+              "tertiary-fixed": "#83fc8e",
+              "tertiary": "#004c17",
+              "surface-dim": "#dcd9d9",
+              "inverse-surface": "#303030",
+              "on-surface": "#1b1c1c",
+              "on-surface-variant": "#424752",
+              "surface-variant": "#e4e2e1",
+              "surface-container-low": "#f6f3f2",
+              "surface": "#fbf9f8",
+              "primary-container": "#0056b3",
+              "background": "#fbf9f8",
+              "surface-container-high": "#eae8e7",
+              "secondary-fixed": "#d9e3f1",
+              "on-primary-fixed-variant": "#004491",
+              "surface-tint": "#115cb9",
+              "on-secondary-fixed-variant": "#3e4853",
+              "on-secondary": "#ffffff",
+              "on-secondary-fixed": "#131c26",
+              "outline-variant": "#c2c6d4",
+              "on-primary-container": "#bbd0ff",
+              "surface-container-highest": "#e4e2e1",
+              "surface-container-lowest": "#ffffff",
+              "surface-container": "#f0eded",
+              "tertiary-fixed-dim": "#66df75",
+              "on-error": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "secondary": "#555f6b",
+              "secondary-fixed-dim": "#bdc7d5",
+              "on-primary": "#ffffff",
+              "primary": "#003f87"
+            },
+            "borderRadius": {
+              "DEFAULT": "0.25rem",
+              "lg": "0.5rem",
+              "xl": "0.75rem",
+              "full": "9999px"
+            },
+            "fontFamily": {
+              "body-sm": ["Inter"],
+              "body-lg": ["Inter"],
+              "display-lg": ["Inter"],
+              "data-tabular": ["Inter"],
+              "display-lg-mobile": ["Inter"],
+              "headline-md": ["Inter"],
+              "label-caps": ["Inter"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { background-color: #f8f9fa; }
+        .toast-enter { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes toastIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-lg flex flex-col md:flex-row antialiased selection:bg-primary-container selection:text-white">
+
+<!-- TopNavBar (Mobile Only) -->
+<header class="bg-surface shadow-sm flex justify-between items-center w-full px-6 py-4 h-16 sticky top-0 z-40 md:hidden border-b border-surface-variant">
+    <div class="font-headline-md text-lg font-bold text-primary flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">local_hospital</span>
+        SIH Healthcare
+    </div>
+    <div class="flex gap-2 items-center">
+        <button onclick="document.getElementById('mobileSearchContainer').classList.toggle('hidden')" class="text-on-surface-variant hover:bg-secondary-container rounded-full p-2 transition-all">
+            <span class="material-symbols-outlined text-xl">search</span>
+        </button>
+        <button onclick="switchView('dashboard'); scrollToNotifications();" class="text-on-surface-variant hover:bg-secondary-container rounded-full p-2 transition-all relative">
+            <span class="material-symbols-outlined text-xl">notifications</span>
+            <span id="mobileNotifDot" class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full animate-pulse"></span>
+        </button>
+        <button onclick="openPatientModal()" class="bg-primary text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-sm">person_add</span> Add
+        </button>
+    </div>
+</header>
+
+<!-- Mobile Search Container -->
+<div id="mobileSearchContainer" class="hidden px-4 py-3 bg-surface border-b border-surface-variant sticky top-16 z-30 md:hidden">
+    <div class="relative w-full">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+        <input id="mobileQuickSearch" oninput="handleSearch(this.value, 'mobileSearchResults')" class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded-lg text-sm bg-surface focus:outline-none focus:border-primary" placeholder="Search patients, appointments, tests..." type="text">
+        <div id="mobileSearchResults" class="hidden absolute left-0 top-full mt-1 w-full bg-white shadow-xl rounded-xl border border-surface-variant p-2 z-50 max-h-72 overflow-y-auto"></div>
+    </div>
+</div>
+
+<!-- SideNavBar (Desktop) -->
+<aside class="bg-surface-container-lowest fixed left-0 top-0 h-screen w-64 hidden md:flex flex-col shadow-sm border-r border-surface-variant z-50">
+    <div class="p-6 flex items-center gap-3 border-b border-surface-variant">
+        <div class="w-11 h-11 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden ring-2 ring-primary/20 flex-shrink-0">
+            <img id="doctorAvatar" alt="Doctor Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwTQodSczGyStdk75HwYx9Vh7RoUmNYybz9BNHj4SPidJFLBd-68FCSNr9FOBDoCMK5X8b2mxsmxsPKnQzdbEzGsoGYvHMvpqQnmr293vuXndgef-TI8_xaRDAp9MN96lhVppsAU-YKv_aO2Gb2kwzt7WdoNBCUw9j-z8QBwmBYNC5mmeiVmFRFqGuhRUqcAt5PgLc0owkK73bugnPPlmkxyIP0_rPfCIt8AncxGZeOfIeo4gvttxG">
+        </div>
+        <div class="overflow-hidden">
+            <h1 id="doctorNameHeader" class="font-headline-md text-base font-bold text-primary truncate">SIH Health</h1>
+            <p id="doctorSpecialtyHeader" class="text-xs text-on-surface-variant truncate">Medical Center</p>
+        </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <ul class="flex flex-col h-full p-4 gap-1 flex-grow overflow-y-auto">
+        <li>
+            <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 bg-secondary-container text-on-secondary-container rounded-lg font-medium text-sm transition-all">
+                <span class="material-symbols-outlined icon-fill text-xl">dashboard</span>
+                <span>Dashboard</span>
+            </button>
+        </li>
+        <li>
+            <button onclick="switchView('patients')" id="nav-patients" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-medium text-sm transition-colors">
+                <span class="material-symbols-outlined text-xl">group</span>
+                <span>Patients</span>
+            </button>
+        </li>
+        <li>
+            <button onclick="switchView('appointments')" id="nav-appointments" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-medium text-sm transition-colors">
+                <span class="material-symbols-outlined text-xl">event</span>
+                <span>Appointments</span>
+            </button>
+        </li>
+        <li>
+            <button onclick="switchView('reports')" id="nav-reports" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-medium text-sm transition-colors">
+                <span class="material-symbols-outlined text-xl">assessment</span>
+                <span>Lab Reports</span>
+            </button>
+        </li>
+        <li>
+            <button onclick="switchView('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-medium text-sm transition-colors">
+                <span class="material-symbols-outlined text-xl">settings</span>
+                <span>Settings</span>
+            </button>
+        </li>
+    </ul>
+
+    <!-- Quick Action / API Docs Footer -->
+    <div class="p-4 border-t border-surface-variant flex flex-col gap-2">
+        <a href="/docs" target="_blank" class="w-full flex items-center justify-center gap-2 py-2 px-3 bg-surface-container-low hover:bg-surface-container text-xs font-semibold text-primary rounded-lg transition-colors border border-surface-variant">
+            <span class="material-symbols-outlined text-base">api</span>
+            <span>Interactive API Docs</span>
+        </a>
+        <div class="flex items-center justify-between text-[11px] text-outline px-1">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> API Online</span>
+            <span>FastAPI v1.0.0</span>
+        </div>
+    </div>
+</aside>
+
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 p-6 md:p-8 flex flex-col gap-6 max-w-7xl">
+    
+    <!-- TopAppBar (Desktop Search & Action Bar) -->
+    <div class="hidden md:flex justify-between items-center w-full bg-surface shadow-sm rounded-xl px-6 py-3 border border-surface-variant relative">
+        <div class="relative w-96">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+            <input id="desktopQuickSearch" oninput="handleSearch(this.value, 'desktopSearchResults')" class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-secondary-container transition-all text-sm bg-surface" placeholder="Quick search patients, appointments, tests..." type="text">
+            <div id="desktopSearchResults" class="hidden absolute left-0 top-full mt-2 w-full bg-white shadow-2xl rounded-xl border border-surface-variant p-2 z-50 max-h-80 overflow-y-auto"></div>
+        </div>
+
+        <div class="flex gap-3 items-center">
+            <!-- Book Appointment Button -->
+            <button onclick="openBookAppointmentModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all">
+                <span class="material-symbols-outlined text-lg">calendar_add_on</span>
+                <span>Book Appointment</span>
+            </button>
+
+            <!-- Add Patient Button -->
+            <button onclick="openPatientModal()" class="bg-secondary-container hover:bg-secondary-fixed text-primary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-all">
+                <span class="material-symbols-outlined text-lg">person_add</span>
+                <span>Add Patient</span>
+            </button>
+
+            <!-- Notifications Bell -->
+            <div class="relative">
+                <button onclick="toggleNotificationDropdown()" class="text-on-surface-variant hover:bg-secondary-container rounded-full p-2 transition-all relative">
+                    <span class="material-symbols-outlined text-2xl">notifications</span>
+                    <span id="unreadNotifBadge" class="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full animate-pulse border-2 border-surface"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 1: DASHBOARD ================= -->
+    <div id="view-dashboard" class="view-panel flex flex-col gap-6">
+        <!-- Hero Section -->
+        <section class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h2 id="welcomeHeading" class="text-2xl md:text-3xl font-bold text-on-background">Welcome back, Dr. Smith</h2>
+                <p class="text-sm md:text-base text-on-surface-variant mt-1">Here is what's happening at SIH Medical Center today.</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="refreshDashboard()" class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-xs font-semibold text-on-surface-variant rounded-lg border border-surface-variant flex items-center gap-1.5 transition-all">
+                    <span class="material-symbols-outlined text-base">refresh</span> Refresh Data
+                </button>
+            </div>
+        </section>
+
+        <!-- Statistics KPI Row -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Total Patients Card -->
+            <div onclick="switchView('patients')" class="bg-surface rounded-xl p-6 shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_16px_rgba(0,0,0,0.08)] transition-all border border-surface-variant cursor-pointer group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 bg-secondary-container rounded-lg text-primary group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-2xl">group</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Total Patients</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">arrow_forward</span>
+                </div>
+                <p id="statTotalPatients" class="text-3xl font-bold text-on-background">--</p>
+                <p class="text-xs text-tertiary-container mt-2 flex items-center gap-1 font-medium">
+                    <span class="material-symbols-outlined text-[16px]">trending_up</span> <span id="statGrowthPct">+12% from last month</span>
+                </p>
+            </div>
+
+            <!-- Appointments Today Card -->
+            <div onclick="switchView('appointments')" class="bg-surface rounded-xl p-6 shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_16px_rgba(0,0,0,0.08)] transition-all border border-surface-variant cursor-pointer group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 bg-secondary-container rounded-lg text-primary group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-2xl">event</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Appointments Today</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">arrow_forward</span>
+                </div>
+                <p id="statAppointmentsToday" class="text-3xl font-bold text-on-background">--</p>
+                <p class="text-xs text-on-surface-variant mt-2 flex items-center gap-1 font-medium">
+                    <span class="material-symbols-outlined text-[16px]">schedule</span> <span id="statNextAppTime">Next at 09:00 AM</span>
+                </p>
+            </div>
+
+            <!-- Pending Reports Card -->
+            <div onclick="switchView('reports')" class="bg-surface rounded-xl p-6 shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_16px_rgba(0,0,0,0.08)] transition-all border border-surface-variant cursor-pointer group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 bg-error-container rounded-lg text-on-error-container group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-2xl">assignment_late</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Pending Reports</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-outline group-hover:text-error transition-colors">arrow_forward</span>
+                </div>
+                <p id="statPendingReports" class="text-3xl font-bold text-on-background">--</p>
+                <p class="text-xs text-error mt-2 flex items-center gap-1 font-medium">
+                    <span class="material-symbols-outlined text-[16px]">priority_high</span> Action required
+                </p>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Grid: Appointments Table + Notifications -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column: Appointments (Spans 2 cols on lg) -->
+            <div class="lg:col-span-2 bg-surface rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant overflow-hidden flex flex-col">
+                <div class="p-5 border-b border-surface-variant flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <h3 class="text-lg text-on-background font-semibold">Today's Appointment Schedule</h3>
+                        <span id="appointmentCountBadge" class="bg-secondary-container text-primary text-xs font-semibold px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <button onclick="openBookAppointmentModal()" class="text-xs text-primary hover:bg-secondary-container px-3 py-1.5 rounded-lg transition-colors font-medium flex items-center gap-1">
+                            <span class="material-symbols-outlined text-sm">add</span> Book New
+                        </button>
+                        <button onclick="switchView('appointments')" class="text-primary text-xs font-semibold hover:bg-secondary-container px-3 py-1.5 rounded-lg transition-colors uppercase tracking-wider">VIEW ALL</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto flex-grow">
+                    <table class="w-full text-left font-data-tabular text-sm">
+                        <thead class="bg-surface-container-low text-on-surface-variant border-b border-surface-variant text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="px-6 py-3 font-semibold">Patient Name</th>
+                                <th class="px-6 py-3 font-semibold">Time</th>
+                                <th class="px-6 py-3 font-semibold">Type</th>
+                                <th class="px-6 py-3 font-semibold">Status</th>
+                                <th class="px-6 py-3 font-semibold text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardAppointmentsTbody" class="divide-y divide-surface-variant">
+                            <tr>
+                                <td colspan="5" class="px-6 py-8 text-center text-outline">Loading appointments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Column: Notifications -->
+            <div class="bg-surface rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant flex flex-col">
+                <div class="p-5 border-b border-surface-variant flex justify-between items-center">
+                    <h3 class="text-lg text-on-background font-semibold flex items-center gap-2">
+                        Recent Notifications
+                        <span id="notifLiveDot" class="w-2 h-2 bg-error rounded-full inline-block animate-pulse"></span>
+                    </h3>
+                    <button onclick="markAllNotificationsAsRead()" class="text-xs text-primary hover:underline font-medium">Mark all read</button>
+                </div>
+                <div id="notificationsContainer" class="p-4 flex flex-col gap-3 flex-grow overflow-y-auto max-h-[380px] custom-scrollbar">
+                    <p class="text-xs text-outline text-center py-4">Loading notifications...</p>
+                </div>
+                <div class="p-3 border-t border-surface-variant text-center bg-surface-container-low/50">
+                    <button onclick="openAlertSimulatorModal()" class="text-xs text-primary font-medium hover:underline flex items-center justify-center gap-1 w-full">
+                        <span class="material-symbols-outlined text-sm">notification_add</span> Trigger Test Clinical Alert
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= VIEW 2: PATIENTS DIRECTORY ================= -->
+    <div id="view-patients" class="view-panel hidden flex flex-col gap-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-on-background">Patients Directory</h2>
+                <p class="text-sm text-on-surface-variant">Manage electronic health records and clinical history.</p>
+            </div>
+            <button onclick="openPatientModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
+                <span class="material-symbols-outlined text-lg">person_add</span> Add New Patient
+            </button>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-surface p-4 rounded-xl border border-surface-variant flex flex-col md:flex-row gap-3 items-center justify-between">
+            <div class="relative w-full md:w-80">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+                <input id="patientsFilterSearch" oninput="loadPatientsList()" class="w-full pl-9 pr-3 py-1.5 border border-outline-variant rounded-lg text-sm bg-surface focus:outline-none focus:border-primary" placeholder="Search patient name, code, phone...">
+            </div>
+            <div class="flex gap-2 w-full md:w-auto overflow-x-auto">
+                <select id="patientsFilterStatus" onchange="loadPatientsList()" class="px-3 py-1.5 border border-outline-variant rounded-lg text-xs bg-surface focus:outline-none focus:border-primary">
+                    <option value="">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Critical">Critical</option>
+                    <option value="Discharged">Discharged</option>
+                </select>
+                <select id="patientsFilterBlood" onchange="loadPatientsList()" class="px-3 py-1.5 border border-outline-variant rounded-lg text-xs bg-surface focus:outline-none focus:border-primary">
+                    <option value="">All Blood Groups</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Patients Table -->
+        <div class="bg-surface rounded-xl shadow-sm border border-surface-variant overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm font-data-tabular">
+                    <thead class="bg-surface-container-low text-on-surface-variant border-b border-surface-variant text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="px-6 py-3.5 font-semibold">Patient Code</th>
+                            <th class="px-6 py-3.5 font-semibold">Name & Contact</th>
+                            <th class="px-6 py-3.5 font-semibold">Age / Gender</th>
+                            <th class="px-6 py-3.5 font-semibold">Blood Group</th>
+                            <th class="px-6 py-3.5 font-semibold">Latest Vitals</th>
+                            <th class="px-6 py-3.5 font-semibold">Status</th>
+                            <th class="px-6 py-3.5 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsFullTbody" class="divide-y divide-surface-variant">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 3: APPOINTMENTS ================= -->
+    <div id="view-appointments" class="view-panel hidden flex flex-col gap-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-on-background">Appointments & Scheduling</h2>
+                <p class="text-sm text-on-surface-variant">Manage upcoming consultations and patient queues.</p>
+            </div>
+            <button onclick="openBookAppointmentModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
+                <span class="material-symbols-outlined text-lg">calendar_add_on</span> Schedule Appointment
+            </button>
+        </div>
+
+        <!-- Appointment Filters -->
+        <div class="bg-surface p-4 rounded-xl border border-surface-variant flex flex-wrap gap-3 items-center justify-between">
+            <div class="flex gap-2">
+                <button onclick="filterAppointmentsTab('all')" id="btnAppTabAll" class="px-3 py-1.5 bg-secondary-container text-primary font-semibold text-xs rounded-lg transition-colors">All</button>
+                <button onclick="filterAppointmentsTab('today')" id="btnAppTabToday" class="px-3 py-1.5 text-on-surface-variant hover:bg-surface-container-high text-xs rounded-lg transition-colors">Today</button>
+                <button onclick="filterAppointmentsTab('Pending')" id="btnAppTabPending" class="px-3 py-1.5 text-on-surface-variant hover:bg-surface-container-high text-xs rounded-lg transition-colors">Pending</button>
+                <button onclick="filterAppointmentsTab('Confirmed')" id="btnAppTabConfirmed" class="px-3 py-1.5 text-on-surface-variant hover:bg-surface-container-high text-xs rounded-lg transition-colors">Confirmed</button>
+            </div>
+            <div class="flex gap-2 items-center">
+                <input type="date" id="appointmentsDateFilter" onchange="loadAppointmentsList()" class="px-3 py-1.5 border border-outline-variant rounded-lg text-xs bg-surface">
+            </div>
+        </div>
+
+        <!-- Appointments Full Table -->
+        <div class="bg-surface rounded-xl shadow-sm border border-surface-variant overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm font-data-tabular">
+                    <thead class="bg-surface-container-low text-on-surface-variant border-b border-surface-variant text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="px-6 py-3.5 font-semibold">Date & Time</th>
+                            <th class="px-6 py-3.5 font-semibold">Patient</th>
+                            <th class="px-6 py-3.5 font-semibold">Type</th>
+                            <th class="px-6 py-3.5 font-semibold">Doctor / Dept</th>
+                            <th class="px-6 py-3.5 font-semibold">Status</th>
+                            <th class="px-6 py-3.5 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointmentsFullTbody" class="divide-y divide-surface-variant">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 4: LAB REPORTS ================= -->
+    <div id="view-reports" class="view-panel hidden flex flex-col gap-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-on-background">Lab & Diagnostic Reports</h2>
+                <p class="text-sm text-on-surface-variant">Review pathology, hematology, and radiology diagnostics.</p>
+            </div>
+            <button onclick="openNewReportModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
+                <span class="material-symbols-outlined text-lg">post_add</span> Record Lab Test
+            </button>
+        </div>
+
+        <div id="labReportsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- ================= VIEW 5: SETTINGS ================= -->
+    <div id="view-settings" class="view-panel hidden flex flex-col gap-6">
+        <div>
+            <h2 class="text-2xl font-bold text-on-background">System Settings & Profile</h2>
+            <p class="text-sm text-on-surface-variant">Clinical configuration and practitioner preferences.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-surface rounded-xl p-6 border border-surface-variant shadow-sm flex flex-col gap-4">
+                <h3 class="text-lg font-semibold text-on-background flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">badge</span> Doctor Profile
+                </h3>
+                <div class="flex items-center gap-4">
+                    <img id="settingsDoctorAvatar" class="w-16 h-16 rounded-full object-cover border-2 border-primary/20" src="">
+                    <div>
+                        <h4 id="settingsDoctorName" class="font-bold text-base text-on-background">Dr. Robert Smith</h4>
+                        <p id="settingsDoctorSpec" class="text-xs text-on-surface-variant">Cardiologist & General Physician</p>
+                        <p id="settingsDoctorEmail" class="text-xs text-outline mt-1">dr.smith@sihhealth.org</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface rounded-xl p-6 border border-surface-variant shadow-sm flex flex-col gap-4">
+                <h3 class="text-lg font-semibold text-on-background flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">cloud_sync</span> EHR & API Integration
+                </h3>
+                <div class="flex flex-col gap-2 text-xs text-on-surface-variant">
+                    <div class="flex justify-between py-2 border-b border-surface-variant">
+                        <span>Database Engine</span>
+                        <span class="font-semibold text-on-background">SQLite 3 (ACID Relational)</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b border-surface-variant">
+                        <span>Backend Framework</span>
+                        <span class="font-semibold text-on-background">FastAPI (Python 3.14)</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b border-surface-variant">
+                        <span>API Swagger UI</span>
+                        <a href="/docs" target="_blank" class="text-primary font-semibold hover:underline">/docs</a>
+                    </div>
+                    <div class="flex justify-between py-2">
+                        <span>Status</span>
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[11px] font-semibold">Active & Synced</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="bg-surface-container-highest docked full-width bottom-0 rounded-t-xl md:hidden shadow-lg fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2">
+    <button onclick="switchView('dashboard')" id="mobile-nav-dashboard" class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:scale-95 transition-transform">
+        <span class="material-symbols-outlined icon-fill text-lg">home</span>
+        <span class="text-[10px] font-semibold mt-0.5">Home</span>
+    </button>
+    <button onclick="switchView('patients')" id="mobile-nav-patients" class="flex flex-col items-center justify-center text-on-secondary-container active:scale-95 transition-transform px-4 py-1">
+        <span class="material-symbols-outlined text-lg">person</span>
+        <span class="text-[10px] font-semibold mt-0.5">Patients</span>
+    </button>
+    <button onclick="switchView('appointments')" id="mobile-nav-appointments" class="flex flex-col items-center justify-center text-on-secondary-container active:scale-95 transition-transform px-4 py-1">
+        <span class="material-symbols-outlined text-lg">calendar_today</span>
+        <span class="text-[10px] font-semibold mt-0.5">Calendar</span>
+    </button>
+    <button onclick="switchView('reports')" id="mobile-nav-reports" class="flex flex-col items-center justify-center text-on-secondary-container active:scale-95 transition-transform px-4 py-1">
+        <span class="material-symbols-outlined text-lg">assessment</span>
+        <span class="text-[10px] font-semibold mt-0.5">Reports</span>
+    </button>
+</nav>
+
+<!-- ================= MODALS ================= -->
+
+<!-- 1. Book Appointment Modal -->
+<div id="modalBookAppointment" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-surface-variant flex flex-col gap-4 animate-scaleIn">
+        <div class="flex justify-between items-center border-b border-surface-variant pb-3">
+            <h3 class="text-lg font-bold text-on-background flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">calendar_add_on</span> Schedule Appointment
+            </h3>
+            <button onclick="closeModal('modalBookAppointment')" class="text-outline hover:text-on-background">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="formBookAppointment" onsubmit="handleBookAppointment(event)" class="flex flex-col gap-4 text-sm">
+            <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-1">Select Patient *</label>
+                <select id="appSelectPatient" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary">
+                    <option value="">Loading patients...</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Date *</label>
+                    <input type="date" id="appDate" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Time Slot *</label>
+                    <select id="appTimeSlot" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary">
+                        <option value="09:00 AM">09:00 AM</option>
+                        <option value="10:00 AM">10:00 AM</option>
+                        <option value="10:30 AM">10:30 AM</option>
+                        <option value="11:15 AM">11:15 AM</option>
+                        <option value="01:00 PM">01:00 PM</option>
+                        <option value="02:30 PM">02:30 PM</option>
+                        <option value="04:00 PM">04:00 PM</option>
+                        <option value="05:30 PM">05:30 PM</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Appointment Type *</label>
+                    <select id="appType" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary">
+                        <option value="Checkup">Checkup</option>
+                        <option value="Follow-up">Follow-up</option>
+                        <option value="Consultation">Consultation</option>
+                        <option value="Lab Results">Lab Results</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Attending Doctor *</label>
+                    <select id="appDoctor" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary">
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-1">Clinical Notes / Reason</label>
+                <textarea id="appNotes" rows="2" class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="Symptoms, checkup goals, or referral details..."></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-surface-variant">
+                <button type="button" onclick="closeModal('modalBookAppointment')" class="px-4 py-2 rounded-lg text-xs font-semibold hover:bg-surface-container-high">Cancel</button>
+                <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-container text-white rounded-lg text-xs font-semibold shadow-sm">Confirm Booking</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 2. Patient Profile & History Modal -->
+<div id="modalPatientDetail" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-surface-variant flex flex-col gap-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div class="flex justify-between items-center border-b border-surface-variant pb-3">
+            <div class="flex items-center gap-3">
+                <div id="ptModalAvatar" class="w-10 h-10 rounded-full bg-secondary-container text-primary font-bold flex items-center justify-center text-sm">--</div>
+                <div>
+                    <h3 id="ptModalName" class="text-lg font-bold text-on-background">Patient Details</h3>
+                    <p id="ptModalCode" class="text-xs text-outline">PAT-1001</p>
+                </div>
+            </div>
+            <button onclick="closeModal('modalPatientDetail')" class="text-outline hover:text-on-background">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-surface-container-low p-4 rounded-xl text-xs">
+            <div><span class="text-outline block">Age / Gender</span><strong id="ptModalAgeGender">--</strong></div>
+            <div><span class="text-outline block">Blood Group</span><strong id="ptModalBlood">--</strong></div>
+            <div><span class="text-outline block">Phone</span><strong id="ptModalPhone">--</strong></div>
+            <div><span class="text-outline block">Status</span><span id="ptModalStatus" class="font-bold">--</span></div>
+        </div>
+
+        <!-- Latest Vitals Banner -->
+        <div class="bg-primary/5 p-4 rounded-xl border border-primary/10 flex flex-col gap-2">
+            <div class="flex justify-between items-center">
+                <h4 class="text-xs font-bold text-primary flex items-center gap-1.5 uppercase tracking-wider">
+                    <span class="material-symbols-outlined text-sm">vital_signs</span> Latest Vitals
+                </h4>
+                <button onclick="toggleAddVitalsForm()" class="text-xs text-primary font-semibold hover:underline flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs">add</span> Record New Vitals
+                </button>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center pt-2">
+                <div class="bg-white p-2 rounded-lg shadow-sm">
+                    <span class="text-[11px] text-outline block">Heart Rate</span>
+                    <span id="ptVitalsHr" class="font-bold text-sm text-on-background">-- bpm</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg shadow-sm">
+                    <span class="text-[11px] text-outline block">Blood Pressure</span>
+                    <span id="ptVitalsBp" class="font-bold text-sm text-on-background">--</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg shadow-sm">
+                    <span class="text-[11px] text-outline block">SpO2</span>
+                    <span id="ptVitalsSpo2" class="font-bold text-sm text-on-background">--%</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg shadow-sm">
+                    <span class="text-[11px] text-outline block">Temperature</span>
+                    <span id="ptVitalsTemp" class="font-bold text-sm text-on-background">-- °F</span>
+                </div>
+            </div>
+
+            <!-- Quick Add Vitals Form (Hidden by default) -->
+            <form id="formAddVitals" onsubmit="handleAddVitals(event)" class="hidden mt-3 p-3 bg-white rounded-lg border border-surface-variant flex flex-col gap-2">
+                <div class="grid grid-cols-4 gap-2">
+                    <input type="number" id="newVitalsHr" placeholder="HR (bpm)" class="p-1.5 border rounded text-xs">
+                    <input type="text" id="newVitalsBp" placeholder="BP (120/80)" class="p-1.5 border rounded text-xs">
+                    <input type="number" id="newVitalsSpo2" placeholder="SpO2 (%)" class="p-1.5 border rounded text-xs">
+                    <input type="number" step="0.1" id="newVitalsTemp" placeholder="Temp (°F)" class="p-1.5 border rounded text-xs">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="toggleAddVitalsForm()" class="text-xs px-2 py-1 text-outline">Cancel</button>
+                    <button type="submit" class="text-xs px-3 py-1 bg-primary text-white rounded font-semibold">Save Vitals</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Medical History & Allergies -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-surface-container-low rounded-xl">
+                <span class="font-bold text-on-background block mb-1">Allergies & Sensitivities</span>
+                <p id="ptModalAllergies" class="text-on-surface-variant">None recorded.</p>
+            </div>
+            <div class="p-3 bg-surface-container-low rounded-xl">
+                <span class="font-bold text-on-background block mb-1">Medical Background</span>
+                <p id="ptModalHistory" class="text-on-surface-variant">None recorded.</p>
+            </div>
+        </div>
+
+        <!-- Past Appointments & Lab Reports Tabs -->
+        <div class="flex flex-col gap-2">
+            <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Patient History Log</h4>
+            <div id="ptModalHistoryList" class="flex flex-col gap-2 max-h-48 overflow-y-auto custom-scrollbar">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Add Patient Modal -->
+<div id="modalAddPatient" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-surface-variant flex flex-col gap-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div class="flex justify-between items-center border-b border-surface-variant pb-3">
+            <h3 class="text-lg font-bold text-on-background flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">person_add</span> Register New Patient
+            </h3>
+            <button onclick="closeModal('modalAddPatient')" class="text-outline hover:text-on-background">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="formAddPatient" onsubmit="handleAddPatient(event)" class="flex flex-col gap-3 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">First Name *</label>
+                    <input type="text" id="addPtFirst" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="First name">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Last Name *</label>
+                    <input type="text" id="addPtLast" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="Last name">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Gender *</label>
+                    <select id="addPtGender" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Age *</label>
+                    <input type="number" id="addPtAge" required min="0" max="120" class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="30">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Blood Group</label>
+                    <select id="addPtBlood" class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary">
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Phone *</label>
+                    <input type="tel" id="addPtPhone" required class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="+1 (555) 000-0000">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Email</label>
+                    <input type="email" id="addPtEmail" class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="patient@example.com">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-1">Residential Address</label>
+                <input type="text" id="addPtAddress" class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="Street address, city, state">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-1">Allergies & Sensitivities</label>
+                <input type="text" id="addPtAllergies" class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="e.g. Penicillin, Peanuts (or None)">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-1">Medical Background / Notes</label>
+                <textarea id="addPtHistory" rows="2" class="w-full p-2 border border-outline-variant rounded-lg bg-surface focus:border-primary" placeholder="Chronic conditions, prior surgeries..."></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-surface-variant">
+                <button type="button" onclick="closeModal('modalAddPatient')" class="px-4 py-2 rounded-lg text-xs font-semibold hover:bg-surface-container-high">Cancel</button>
+                <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-container text-white rounded-lg text-xs font-semibold shadow-sm">Save Patient</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 4. Lab Report Detail / Review Modal -->
+<div id="modalReportDetail" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-surface-variant flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-surface-variant pb-3">
+            <h3 id="reportModalTitle" class="text-lg font-bold text-on-background">Lab Diagnostic Report</h3>
+            <button onclick="closeModal('modalReportDetail')" class="text-outline hover:text-on-background">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="flex flex-col gap-3 text-sm">
+            <div class="flex justify-between items-center text-xs bg-surface-container-low p-3 rounded-lg">
+                <div><span class="text-outline">Patient:</span> <strong id="reportModalPatient">--</strong></div>
+                <div><span class="text-outline">Date:</span> <strong id="reportModalDate">--</strong></div>
+                <div id="reportModalStatusBadge">--</div>
+            </div>
+            <div>
+                <span class="text-xs font-bold text-on-surface-variant block mb-1">Summary Findings:</span>
+                <p id="reportModalSummary" class="text-xs text-on-background bg-white p-3 rounded-lg border border-surface-variant">--</p>
+            </div>
+            <div>
+                <span class="text-xs font-bold text-on-surface-variant block mb-1">Doctor's Clinical Notes:</span>
+                <textarea id="reportDoctorNotes" rows="2" class="w-full p-2 border border-outline-variant rounded-lg text-xs bg-surface" placeholder="Add doctor observations..."></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-surface-variant">
+                <button onclick="closeModal('modalReportDetail')" class="px-4 py-1.5 text-xs font-semibold rounded-lg hover:bg-surface-container-high">Close</button>
+                <button id="btnSignOffReport" onclick="handleSignOffReport()" class="px-4 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm">Sign Off & Complete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 5. Test Alert Simulator Modal -->
+<div id="modalAlertSimulator" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-2xl border border-surface-variant flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-surface-variant pb-3">
+            <h3 class="text-base font-bold text-on-background flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">notification_add</span> Trigger Clinical Notification
+            </h3>
+            <button onclick="closeModal('modalAlertSimulator')" class="text-outline hover:text-on-background">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form onsubmit="handleSendAlert(event)" class="flex flex-col gap-3 text-sm">
+            <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-1">Alert Title</label>
+                <input type="text" id="alertTitle" required value="Urgent Patient Vitals Spike" class="w-full p-2 border border-outline-variant rounded-lg text-xs bg-surface">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-1">Message</label>
+                <textarea id="alertMessage" rows="2" required class="w-full p-2 border border-outline-variant rounded-lg text-xs bg-surface">Patient in Ward 4 showing elevated heart rate (115 bpm). Immediate attention requested.</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Type</label>
+                    <select id="alertType" class="w-full p-2 border border-outline-variant rounded-lg text-xs bg-surface">
+                        <option value="urgent_review">Urgent Review</option>
+                        <option value="lab_ready">Lab Ready</option>
+                        <option value="appointment_request">Appointment</option>
+                        <option value="system">System</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Priority</label>
+                    <select id="alertPriority" class="w-full p-2 border border-outline-variant rounded-lg text-xs bg-surface">
+                        <option value="high">High (Red)</option>
+                        <option value="medium">Medium (Blue)</option>
+                        <option value="low">Low (Gray)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-surface-variant">
+                <button type="button" onclick="closeModal('modalAlertSimulator')" class="px-4 py-1.5 text-xs rounded-lg hover:bg-surface-container-high">Cancel</button>
+                <button type="submit" class="px-4 py-1.5 text-xs bg-primary text-white font-semibold rounded-lg shadow-sm">Send Notification</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- ================= JAVASCRIPT LOGIC ================= -->
+<script>
+    const API_BASE = window.location.origin.includes("localhost") || window.location.origin.includes("127.0.0.1") || window.location.origin.includes("8000")
+        ? "" : "http://127.0.0.1:8000";
+
+    let state = {
+        currentView: 'dashboard',
+        activePatientId: null,
+        activeReportId: null,
+        patientsList: [],
+        doctorsList: [],
+        appointmentsList: [],
+        notificationsList: []
+    };
+
+    // --- INITIALIZATION ---
+    document.addEventListener("DOMContentLoaded", () => {
+        // Set default appointment date to today
+        const todayStr = new Date().toISOString().split('T')[0];
+        const dateInput = document.getElementById("appDate");
+        if (dateInput) dateInput.value = todayStr;
+
+        loadDoctorProfile();
+        refreshDashboard();
+        loadDoctorsForSelect();
+    });
+
+    // --- VIEW ROUTING ---
+    function switchView(viewName) {
+        state.currentView = viewName;
+
+        // Hide all views
+        document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+        
+        // Show target view
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) target.classList.remove('hidden');
+
+        // Update Desktop Nav styles
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.className = "nav-item w-full flex items-center gap-3 px-4 py-2.5 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-medium text-sm transition-colors";
+            const icon = btn.querySelector('.material-symbols-outlined');
+            if (icon) icon.classList.remove('icon-fill');
+        });
+        const activeNav = document.getElementById(`nav-${viewName}`);
+        if (activeNav) {
+            activeNav.className = "nav-item w-full flex items-center gap-3 px-4 py-2.5 bg-secondary-container text-on-secondary-container rounded-lg font-medium text-sm transition-all";
+            const icon = activeNav.querySelector('.material-symbols-outlined');
+            if (icon) icon.classList.add('icon-fill');
+        }
+
+        // Lazy load views data
+        if (viewName === 'patients') loadPatientsList();
+        if (viewName === 'appointments') loadAppointmentsList();
+        if (viewName === 'reports') loadLabReportsList();
+    }
+
+    // --- API CLIENT ---
+    async function apiFetch(endpoint, options = {}) {
+        try {
+            const url = `${API_BASE}${endpoint}`;
+            const res = await fetch(url, {
+                headers: { 'Content-Type': 'application/json', ...options.headers },
+                ...options
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({ detail: res.statusText }));
+                throw new Error(err.detail || 'API request failed');
+            }
+            if (res.status === 204) return null;
+            return await res.json();
+        } catch (error) {
+            console.error(`API Error on ${endpoint}:`, error);
+            showToast(error.message, 'error');
+            throw error;
+        }
+    }
+
+    // --- REFRESH DASHBOARD ---
+    async function refreshDashboard() {
+        try {
+            // 1. Stats
+            const stats = await apiFetch('/api/stats/dashboard');
+            document.getElementById('statTotalPatients').textContent = stats.total_patients.toLocaleString();
+            document.getElementById('statGrowthPct').textContent = `+${stats.patients_growth_pct}% from last month`;
+            document.getElementById('statAppointmentsToday').textContent = stats.appointments_today;
+            document.getElementById('statNextAppTime').textContent = stats.next_appointment_time || "None scheduled";
+            document.getElementById('statPendingReports').textContent = stats.pending_reports;
+
+            // 2. Appointments
+            await loadDashboardAppointments();
+
+            // 3. Notifications
+            await loadNotifications();
+        } catch (e) {
+            console.error("Dashboard refresh error:", e);
+        }
+    }
+
+    // --- DOCTOR PROFILE ---
+    async function loadDoctorProfile() {
+        try {
+            const doc = await apiFetch('/api/doctors/current');
+            document.getElementById('doctorNameHeader').textContent = doc.name;
+            document.getElementById('doctorSpecialtyHeader').textContent = doc.specialty;
+            document.getElementById('welcomeHeading').textContent = `Welcome back, ${doc.name.split(' ')[0]} ${doc.name.split(' ')[1] || ''}`;
+            if (doc.avatar_url) {
+                document.getElementById('doctorAvatar').src = doc.avatar_url;
+                document.getElementById('settingsDoctorAvatar').src = doc.avatar_url;
+            }
+            document.getElementById('settingsDoctorName').textContent = doc.name;
+            document.getElementById('settingsDoctorSpec').textContent = `${doc.specialty} • ${doc.department}`;
+            document.getElementById('settingsDoctorEmail').textContent = doc.email;
+        } catch (e) {
+            console.warn("Could not load doctor profile:", e);
+        }
+    }
+
+    async function loadDoctorsForSelect() {
+        try {
+            const doctors = await apiFetch('/api/doctors');
+            state.doctorsList = doctors;
+            const select = document.getElementById('appDoctor');
+            if (select) {
+                select.innerHTML = doctors.map(d => `<option value="${d.id}">${d.name} (${d.specialty})</option>`).join('');
+            }
+        } catch (e) {}
+    }
+
+    // --- DASHBOARD APPOINTMENTS ---
+    async function loadDashboardAppointments() {
+        try {
+            const apps = await apiFetch('/api/appointments?today_only=true');
+            const tbody = document.getElementById('dashboardAppointmentsTbody');
+            document.getElementById('appointmentCountBadge').textContent = apps.length;
+
+            if (!apps || apps.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-6 text-center text-outline">No appointments scheduled for today.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = apps.map(a => `
+                <tr class="hover:bg-[#e7f1ff] transition-colors group cursor-pointer">
+                    <td class="px-6 py-3.5 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-secondary-container text-primary flex items-center justify-center font-bold text-xs">
+                            ${a.patient_initials || 'PT'}
+                        </div>
+                        <div>
+                            <span onclick="openPatientDetail(${a.patient_id})" class="text-on-background font-medium hover:text-primary hover:underline block">${a.patient_name}</span>
+                            <span class="text-[11px] text-outline">${a.patient_gender || ''}, ${a.patient_age ? a.patient_age + ' yrs' : ''}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-3.5 text-on-surface-variant font-medium">${a.time_slot}</td>
+                    <td class="px-6 py-3.5 text-on-surface-variant">${a.type}</td>
+                    <td class="px-6 py-3.5">
+                        <span class="px-2.5 py-1 ${getStatusBadgeClass(a.status)} rounded-md text-xs font-semibold">
+                            ${a.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-3.5 text-right">
+                        <div class="flex items-center justify-end gap-1.5">
+                            ${a.status === 'Pending' ? `
+                                <button onclick="quickUpdateAppStatus(${a.id}, 'Confirmed')" title="Confirm Appointment" class="p-1 hover:bg-emerald-100 text-emerald-700 rounded transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                                </button>
+                            ` : ''}
+                            <button onclick="openPatientDetail(${a.patient_id})" title="View Details" class="p-1 text-primary hover:bg-secondary-container rounded transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">visibility</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {
+            console.error("Failed to load appointments:", e);
+        }
+    }
+
+    function getStatusBadgeClass(status) {
+        switch (status) {
+            case 'Confirmed': return 'bg-tertiary-container/15 text-tertiary-container';
+            case 'Pending': return 'bg-[#f59e0b]/15 text-[#b45309]';
+            case 'Completed': return 'bg-blue-100 text-blue-700';
+            case 'Cancelled': return 'bg-red-100 text-red-700';
+            default: return 'bg-gray-100 text-gray-700';
+        }
+    }
+
+    async function quickUpdateAppStatus(id, newStatus) {
+        try {
+            await apiFetch(`/api/appointments/${id}/status`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: newStatus })
+            });
+            showToast(`Appointment marked as ${newStatus}`, 'success');
+            refreshDashboard();
+            if (state.currentView === 'appointments') loadAppointmentsList();
+        } catch (e) {}
+    }
+
+    // --- NOTIFICATIONS ---
+    async function loadNotifications() {
+        try {
+            const notifs = await apiFetch('/api/notifications?limit=10');
+            state.notificationsList = notifs;
+            const container = document.getElementById('notificationsContainer');
+            const unread = notifs.filter(n => !n.is_read);
+
+            // Badges
+            const badge = document.getElementById('unreadNotifBadge');
+            const mobDot = document.getElementById('mobileNotifDot');
+            const liveDot = document.getElementById('notifLiveDot');
+            if (badge) badge.style.display = unread.length > 0 ? 'block' : 'none';
+            if (mobDot) mobDot.style.display = unread.length > 0 ? 'block' : 'none';
+            if (liveDot) liveDot.style.display = unread.length > 0 ? 'inline-block' : 'none';
+
+            if (!notifs || notifs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-outline text-center py-4">No recent notifications.</p>`;
+                return;
+            }
+
+            container.innerHTML = notifs.map(n => `
+                <div onclick="handleNotificationClick(${n.id}, '${n.related_entity_type || ''}', ${n.related_entity_id || 'null'})" class="flex gap-3 p-3 rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer border ${n.is_read ? 'border-transparent opacity-75' : 'border-primary/20 bg-primary/5'}">
+                    <div class="flex-shrink-0 mt-0.5 p-2 ${getNotifIconBg(n.type, n.priority)} rounded-full h-fit">
+                        <span class="material-symbols-outlined text-[18px]">${getNotifIcon(n.type)}</span>
+                    </div>
+                    <div class="flex-grow overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold text-on-background truncate">${n.title}</p>
+                            ${!n.is_read ? '<span class="w-2 h-2 bg-error rounded-full flex-shrink-0"></span>' : ''}
+                        </div>
+                        <p class="text-xs text-on-surface-variant line-clamp-2 mt-0.5">${n.message}</p>
+                        <p class="text-[10px] text-outline mt-1 font-semibold">${n.time_ago || 'RECENT'}</p>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {}
+    }
+
+    function getNotifIcon(type) {
+        switch (type) {
+            case 'lab_ready': return 'science';
+            case 'appointment_request': return 'event_available';
+            case 'urgent_review': return 'warning';
+            default: return 'notifications';
+        }
+    }
+
+    function getNotifIconBg(type, priority) {
+        if (priority === 'high' || type === 'urgent_review') return 'bg-error-container text-on-error-container';
+        if (type === 'appointment_request') return 'bg-primary-container text-on-primary-container';
+        return 'bg-secondary-container text-primary';
+    }
+
+    async function handleNotificationClick(notifId, entityType, entityId) {
+        try {
+            await apiFetch(`/api/notifications/${notifId}/read`, { method: 'PATCH' });
+            loadNotifications();
+            if (entityType === 'patient' && entityId) openPatientDetail(entityId);
+            else if (entityType === 'report' && entityId) openReportDetail(entityId);
+            else if (entityType === 'appointment') switchView('appointments');
+        } catch (e) {}
+    }
+
+    async function markAllNotificationsAsRead() {
+        try {
+            await apiFetch('/api/notifications/mark-all-read', { method: 'POST' });
+            showToast("All notifications marked as read", 'success');
+            loadNotifications();
+        } catch (e) {}
+    }
+
+    // --- PATIENTS DIRECTORY VIEW ---
+    async function loadPatientsList() {
+        try {
+            const search = document.getElementById('patientsFilterSearch')?.value || '';
+            const status = document.getElementById('patientsFilterStatus')?.value || '';
+            const blood = document.getElementById('patientsFilterBlood')?.value || '';
+
+            let query = `/api/patients?limit=50`;
+            if (search) query += `&search=${encodeURIComponent(search)}`;
+            if (status) query += `&status=${encodeURIComponent(status)}`;
+            if (blood) query += `&blood_group=${encodeURIComponent(blood)}`;
+
+            const patients = await apiFetch(query);
+            state.patientsList = patients;
+
+            const tbody = document.getElementById('patientsFullTbody');
+            if (!patients || patients.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-6 text-center text-outline">No patients found matching the criteria.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = patients.map(p => `
+                <tr class="hover:bg-surface-container-low transition-colors">
+                    <td class="px-6 py-3 font-semibold text-primary text-xs">${p.patient_code}</td>
+                    <td class="px-6 py-3">
+                        <span onclick="openPatientDetail(${p.id})" class="font-semibold text-on-background hover:text-primary hover:underline cursor-pointer block">${p.first_name} ${p.last_name}</span>
+                        <span class="text-xs text-outline">${p.phone}</span>
+                    </td>
+                    <td class="px-6 py-3 text-xs text-on-surface-variant">${p.age} yrs / ${p.gender}</td>
+                    <td class="px-6 py-3"><span class="px-2 py-0.5 bg-secondary-container text-primary text-xs font-semibold rounded">${p.blood_group || 'N/A'}</span></td>
+                    <td class="px-6 py-3 text-xs">
+                        ${p.latest_vitals ? `
+                            <span class="font-medium text-on-background">${p.latest_vitals.heart_rate || '--'} bpm</span> • 
+                            <span class="text-outline">${p.latest_vitals.blood_pressure || '--'}</span>
+                        ` : '<span class="text-outline italic">No vitals</span>'}
+                    </td>
+                    <td class="px-6 py-3">
+                        <span class="px-2.5 py-1 ${p.status === 'Critical' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'} text-xs font-semibold rounded-md">
+                            ${p.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-3 text-right">
+                        <button onclick="openPatientDetail(${p.id})" class="px-2.5 py-1 bg-secondary-container hover:bg-secondary-fixed text-primary text-xs font-semibold rounded-lg transition-colors">
+                            View EHR
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {}
+    }
+
+    // --- APPOINTMENTS FULL VIEW ---
+    let appTabFilter = 'all';
+    function filterAppointmentsTab(tab) {
+        appTabFilter = tab;
+        ['All', 'Today', 'Pending', 'Confirmed'].forEach(t => {
+            const btn = document.getElementById(`btnAppTab${t}`);
+            if (btn) {
+                if (tab.toLowerCase() === t.toLowerCase()) {
+                    btn.className = "px-3 py-1.5 bg-secondary-container text-primary font-semibold text-xs rounded-lg transition-colors";
+                } else {
+                    btn.className = "px-3 py-1.5 text-on-surface-variant hover:bg-surface-container-high text-xs rounded-lg transition-colors";
+                }
+            }
+        });
+        loadAppointmentsList();
+    }
+
+    async function loadAppointmentsList() {
+        try {
+            const dateVal = document.getElementById('appointmentsDateFilter')?.value;
+            let query = `/api/appointments?limit=100`;
+            if (appTabFilter === 'today') query += `&today_only=true`;
+            else if (appTabFilter === 'Pending' || appTabFilter === 'Confirmed') query += `&status=${appTabFilter}`;
+            if (dateVal && appTabFilter !== 'today') query += `&date_filter=${dateVal}`;
+
+            const appointments = await apiFetch(query);
+            const tbody = document.getElementById('appointmentsFullTbody');
+
+            if (!appointments || appointments.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-6 text-center text-outline">No appointments match the filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appointments.map(a => `
+                <tr class="hover:bg-surface-container-low transition-colors">
+                    <td class="px-6 py-3 text-xs">
+                        <strong class="block text-on-background">${a.date}</strong>
+                        <span class="text-outline font-semibold">${a.time_slot}</span>
+                    </td>
+                    <td class="px-6 py-3">
+                        <span onclick="openPatientDetail(${a.patient_id})" class="font-semibold text-on-background hover:text-primary hover:underline cursor-pointer block">${a.patient_name}</span>
+                        <span class="text-xs text-outline">${a.patient_phone || ''}</span>
+                    </td>
+                    <td class="px-6 py-3 text-xs text-on-surface-variant">${a.type}</td>
+                    <td class="px-6 py-3 text-xs">
+                        <span class="font-medium text-on-background block">${a.doctor_name || 'Dr. Smith'}</span>
+                        <span class="text-outline text-[11px]">${a.doctor_specialty || ''}</span>
+                    </td>
+                    <td class="px-6 py-3">
+                        <span class="px-2.5 py-1 ${getStatusBadgeClass(a.status)} text-xs font-semibold rounded-md">
+                            ${a.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-3 text-right">
+                        <div class="flex items-center justify-end gap-1.5">
+                            ${a.status !== 'Confirmed' ? `
+                                <button onclick="quickUpdateAppStatus(${a.id}, 'Confirmed')" class="px-2 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold rounded">
+                                    Confirm
+                                </button>
+                            ` : `
+                                <button onclick="quickUpdateAppStatus(${a.id}, 'Completed')" class="px-2 py-1 bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-semibold rounded">
+                                    Complete
+                                </button>
+                            `}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (e) {}
+    }
+
+    // --- LAB REPORTS VIEW ---
+    async function loadLabReportsList() {
+        try {
+            const reports = await apiFetch('/api/reports');
+            const grid = document.getElementById('labReportsGrid');
+
+            if (!reports || reports.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-outline col-span-2 text-center py-8">No lab diagnostic records found.</p>`;
+                return;
+            }
+
+            grid.innerHTML = reports.map(r => `
+                <div class="bg-surface rounded-xl p-5 border border-surface-variant shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="px-2 py-0.5 bg-secondary-container text-primary text-xs font-semibold rounded">${r.category}</span>
+                            <span class="px-2 py-0.5 ${r.status === 'Urgent' ? 'bg-red-100 text-red-700 font-bold' : (r.status === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700')} text-xs font-semibold rounded">
+                                ${r.status}
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-base text-on-background">${r.title}</h4>
+                        <p class="text-xs text-outline mt-0.5">Patient: <strong class="text-on-surface-variant">${r.patient_name}</strong> (${r.patient_code || ''}) • Date: ${r.test_date}</p>
+                        <p class="text-xs text-on-surface-variant mt-2 bg-surface-container-low p-2.5 rounded-lg line-clamp-2">${r.results_summary || 'Diagnostic test completed. Pending detailed physician sign-off.'}</p>
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-surface-variant">
+                        <span class="text-[11px] text-outline font-medium">Physician: ${r.doctor_name || 'Dr. Smith'}</span>
+                        <button onclick="openReportDetail(${r.id})" class="px-3 py-1.5 bg-primary hover:bg-primary-container text-white text-xs font-semibold rounded-lg transition-colors">
+                            Review & Sign
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {}
+    }
+
+    // --- PATIENT DETAIL MODAL ---
+    async function openPatientDetail(patientId) {
+        try {
+            state.activePatientId = patientId;
+            const pt = await apiFetch(`/api/patients/${patientId}`);
+
+            document.getElementById('ptModalName').textContent = `${pt.first_name} ${pt.last_name}`;
+            document.getElementById('ptModalCode').textContent = pt.patient_code;
+            document.getElementById('ptModalAvatar').textContent = `${pt.first_name[0]}${pt.last_name[0]}`.toUpperCase();
+            document.getElementById('ptModalAgeGender').textContent = `${pt.age} yrs / ${pt.gender}`;
+            document.getElementById('ptModalBlood').textContent = pt.blood_group || 'N/A';
+            document.getElementById('ptModalPhone').textContent = pt.phone;
+            document.getElementById('ptModalStatus').textContent = pt.status;
+            document.getElementById('ptModalStatus').className = pt.status === 'Critical' ? 'text-error font-bold' : 'text-emerald-700 font-bold';
+            document.getElementById('ptModalAllergies').textContent = pt.allergies || 'None documented.';
+            document.getElementById('ptModalHistory').textContent = pt.medical_history || 'No prior conditions noted.';
+
+            // Vitals
+            const v = pt.latest_vitals;
+            document.getElementById('ptVitalsHr').textContent = v && v.heart_rate ? `${v.heart_rate} bpm` : '--';
+            document.getElementById('ptVitalsBp').textContent = v && v.blood_pressure ? v.blood_pressure : '--';
+            document.getElementById('ptVitalsSpo2').textContent = v && v.sp_o2 ? `${v.sp_o2}%` : '--';
+            document.getElementById('ptVitalsTemp').textContent = v && v.temperature ? `${v.temperature} °F` : '--';
+
+            // History list
+            const historyList = document.getElementById('ptModalHistoryList');
+            const items = [];
+            if (pt.appointments) {
+                pt.appointments.forEach(a => {
+                    items.push(`
+                        <div class="p-2 bg-white rounded border border-surface-variant text-xs flex justify-between items-center">
+                            <div><strong class="text-primary">${a.type}</strong> - ${a.notes || 'Consultation'}</div>
+                            <span class="text-outline text-[11px]">${a.date} (${a.status})</span>
+                        </div>
+                    `);
+                });
+            }
+            if (pt.lab_reports) {
+                pt.lab_reports.forEach(r => {
+                    items.push(`
+                        <div class="p-2 bg-white rounded border border-surface-variant text-xs flex justify-between items-center">
+                            <div><strong class="text-indigo-700">Lab: ${r.title}</strong> - ${r.status}</div>
+                            <span class="text-outline text-[11px]">${r.test_date}</span>
+                        </div>
+                    `);
+                });
+            }
+            historyList.innerHTML = items.length > 0 ? items.join('') : '<p class="text-xs text-outline py-2">No prior appointments or lab tests recorded.</p>';
+
+            openModal('modalPatientDetail');
+        } catch (e) {}
+    }
+
+    function toggleAddVitalsForm() {
+        const f = document.getElementById('formAddVitals');
+        f.classList.toggle('hidden');
+    }
+
+    async function handleAddVitals(e) {
+        e.preventDefault();
+        if (!state.activePatientId) return;
+        try {
+            const body = {
+                heart_rate: parseInt(document.getElementById('newVitalsHr').value) || null,
+                blood_pressure: document.getElementById('newVitalsBp').value || null,
+                sp_o2: parseInt(document.getElementById('newVitalsSpo2').value) || null,
+                temperature: parseFloat(document.getElementById('newVitalsTemp').value) || null
+            };
+            await apiFetch(`/api/patients/${state.activePatientId}/vitals`, {
+                method: 'POST',
+                body: JSON.stringify(body)
+            });
+            showToast("Vitals recorded successfully", "success");
+            toggleAddVitalsForm();
+            openPatientDetail(state.activePatientId);
+            refreshDashboard();
+        } catch (e) {}
+    }
+
+    // --- BOOK APPOINTMENT MODAL ---
+    async function openBookAppointmentModal() {
+        try {
+            const patients = await apiFetch('/api/patients?limit=100');
+            const select = document.getElementById('appSelectPatient');
+            select.innerHTML = `<option value="">Select a patient...</option>` + 
+                patients.map(p => `<option value="${p.id}">${p.first_name} ${p.last_name} (${p.patient_code})</option>`).join('');
+            openModal('modalBookAppointment');
+        } catch (e) {}
+    }
+
+    async function handleBookAppointment(e) {
+        e.preventDefault();
+        try {
+            const payload = {
+                patient_id: parseInt(document.getElementById('appSelectPatient').value),
+                doctor_id: parseInt(document.getElementById('appDoctor').value) || 1,
+                date: document.getElementById('appDate').value,
+                time_slot: document.getElementById('appTimeSlot').value,
+                type: document.getElementById('appType').value,
+                status: 'Confirmed',
+                notes: document.getElementById('appNotes').value || null
+            };
+            await apiFetch('/api/appointments', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            showToast("Appointment booked successfully!", "success");
+            closeModal('modalBookAppointment');
+            refreshDashboard();
+            if (state.currentView === 'appointments') loadAppointmentsList();
+        } catch (e) {}
+    }
+
+    // --- ADD PATIENT MODAL ---
+    function openPatientModal() {
+        openModal('modalAddPatient');
+    }
+
+    async function handleAddPatient(e) {
+        e.preventDefault();
+        try {
+            const payload = {
+                first_name: document.getElementById('addPtFirst').value,
+                last_name: document.getElementById('addPtLast').value,
+                gender: document.getElementById('addPtGender').value,
+                age: parseInt(document.getElementById('addPtAge').value),
+                blood_group: document.getElementById('addPtBlood').value,
+                phone: document.getElementById('addPtPhone').value,
+                email: document.getElementById('addPtEmail').value || null,
+                address: document.getElementById('addPtAddress').value || null,
+                allergies: document.getElementById('addPtAllergies').value || null,
+                medical_history: document.getElementById('addPtHistory').value || null,
+                status: 'Active'
+            };
+            const created = await apiFetch('/api/patients', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            showToast(`Patient ${created.first_name} registered successfully!`, "success");
+            closeModal('modalAddPatient');
+            document.getElementById('formAddPatient').reset();
+            refreshDashboard();
+            if (state.currentView === 'patients') loadPatientsList();
+        } catch (e) {}
+    }
+
+    // --- REPORT REVIEW MODAL ---
+    async function openReportDetail(reportId) {
+        try {
+            state.activeReportId = reportId;
+            const r = await apiFetch(`/api/reports/${reportId}`);
+            document.getElementById('reportModalTitle').textContent = r.title;
+            document.getElementById('reportModalPatient').textContent = `${r.patient_name} (${r.patient_code || ''})`;
+            document.getElementById('reportModalDate').textContent = r.test_date;
+            document.getElementById('reportModalSummary').textContent = r.results_summary || 'Test findings ready for signature.';
+            document.getElementById('reportDoctorNotes').value = r.doctor_notes || '';
+            document.getElementById('reportModalStatusBadge').innerHTML = `
+                <span class="px-2.5 py-1 ${r.status === 'Urgent' ? 'bg-red-100 text-red-700' : (r.status === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700')} text-xs font-semibold rounded">
+                    ${r.status}
+                </span>
+            `;
+            openModal('modalReportDetail');
+        } catch (e) {}
+    }
+
+    async function handleSignOffReport() {
+        if (!state.activeReportId) return;
+        try {
+            const notes = document.getElementById('reportDoctorNotes').value;
+            await apiFetch(`/api/reports/${state.activeReportId}/status`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: 'Completed', doctor_notes: notes })
+            });
+            showToast("Lab report signed off and marked completed", "success");
+            closeModal('modalReportDetail');
+            refreshDashboard();
+            if (state.currentView === 'reports') loadLabReportsList();
+        } catch (e) {}
+    }
+
+    // --- ALERT SIMULATOR MODAL ---
+    function openAlertSimulatorModal() {
+        openModal('modalAlertSimulator');
+    }
+
+    async function handleSendAlert(e) {
+        e.preventDefault();
+        try {
+            const payload = {
+                title: document.getElementById('alertTitle').value,
+                message: document.getElementById('alertMessage').value,
+                type: document.getElementById('alertType').value,
+                priority: document.getElementById('alertPriority').value
+            };
+            await apiFetch('/api/notifications', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            showToast("Clinical alert dispatched to medical staff", "success");
+            closeModal('modalAlertSimulator');
+            loadNotifications();
+        } catch (e) {}
+    }
+
+    // --- SEARCH AUTOCOMPLETE ---
+    let searchDebounceTimer = null;
+    function handleSearch(query, resultContainerId) {
+        clearTimeout(searchDebounceTimer);
+        const container = document.getElementById(resultContainerId);
+        if (!query || query.trim().length === 0) {
+            container.classList.add('hidden');
+            return;
+        }
+
+        searchDebounceTimer = setTimeout(async () => {
+            try {
+                const data = await apiFetch(`/api/search?q=${encodeURIComponent(query)}`);
+                if (data.results.length === 0) {
+                    container.innerHTML = `<p class="p-3 text-xs text-outline text-center">No matching records found.</p>`;
+                } else {
+                    container.innerHTML = data.results.map(item => `
+                        <div onclick="handleSearchResultClick('${item.type}', ${item.id}, '${resultContainerId}')" class="p-2.5 hover:bg-secondary-container rounded-lg cursor-pointer transition-colors border-b border-surface-variant last:border-0">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-on-background">${item.title}</span>
+                                <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 bg-surface-container rounded text-outline font-semibold">${item.type}</span>
+                            </div>
+                            <p class="text-[11px] text-on-surface-variant mt-0.5">${item.subtitle}</p>
+                        </div>
+                    `).join('');
+                }
+                container.classList.remove('hidden');
+            } catch (e) {}
+        }, 250);
+    }
+
+    function handleSearchResultClick(type, id, containerId) {
+        document.getElementById(containerId).classList.add('hidden');
+        if (type === 'patient') openPatientDetail(id);
+        else if (type === 'report') openReportDetail(id);
+        else if (type === 'appointment') switchView('appointments');
+    }
+
+    // --- MODAL HELPERS ---
+    function openModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.add('hidden');
+    }
+
+    // --- TOAST NOTIFICATIONS ---
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const isError = type === 'error';
+        const isSuccess = type === 'success';
+
+        toast.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold ${
+            isError ? 'bg-red-600 text-white border-red-700' :
+            (isSuccess ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-slate-900 text-white border-slate-800')
+        }`;
+        toast.innerHTML = `
+            <span class="material-symbols-outlined text-base">${isError ? 'error' : (isSuccess ? 'check_circle' : 'info')}</span>
+            <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s';
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+</script>
+</body>
+</html>
